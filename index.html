@@ -57,23 +57,41 @@ button:active { transform: translate(2px, 2px); }
 .meals button { min-height: 44px; padding: 0 18px; }
 
 .panel { background: var(--paper); border: var(--line); box-shadow: 7px 7px 0 var(--ink); }
-.versus {
-  position: relative; display: grid; grid-template-columns: 1fr 1fr; 
-  height: 176px; border-bottom: var(--line);
-  background: linear-gradient(105deg, var(--a) calc(50% - 2px), var(--ink) calc(50% - 2px) calc(50% + 2px), var(--b) calc(50% + 2px));
-}
-.versus::before { content: ""; position: absolute; inset: 0; background: var(--dots) repeat-x left top / auto 150px; transform: scaleY(-1); opacity: .85; }
-.versus h2 { position: relative; z-index: 1; font-size: clamp(1.75rem, 8vw, 3.2rem); line-height: 1; transform: rotate(-4deg); white-space: nowrap; }
-.versus h2:first-child { padding-left: 16px; align-self: start; margin-top: 26px; }
-.versus h2:last-of-type { padding-right: 16px; text-align: right; align-self: end; margin-bottom: 24px; }
-.versus svg {
-  position: absolute; left: 50%; top: 50%; width: clamp(168px, 44vw, 264px); overflow: visible;
-  translate: -50% -50%; rotate: -8deg; animation: pop .45s cubic-bezier(.2, 1.6, .4, 1);
-}
-.versus polygon { stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
-.versus text { font: 78px Bangers, Impact, sans-serif; text-anchor: middle; fill: var(--b); stroke: var(--ink); stroke-width: 9; paint-order: stroke; stroke-linejoin: round; }
+.versus { position: relative; border-bottom: var(--line); overflow: hidden;
+  background: linear-gradient(100deg, #56c2f7 50%, #ff6d63 50%); }
+.versus::before { content: ""; position: absolute; inset: 0; background: var(--dots) repeat-x left top / auto 100%; transform: scaleY(-1); opacity: .6; }
+.scene { position: relative; display: block; width: 100%; height: auto; }
+.scene text { font-family: Bangers, Impact, sans-serif; text-anchor: middle; paint-order: stroke; }
+.versus h2 { position: absolute; z-index: 1; bottom: 4%; font-size: clamp(1.6rem, 7.6vw, 3.6rem); line-height: 1; transform: rotate(-4deg); white-space: nowrap; }
+.versus h2:first-of-type { left: 2.5%; } .versus h2:last-of-type { right: 2.5%; }
+.vs { transform-box: fill-box; transform-origin: center; animation: pop .45s cubic-bezier(.2, 1.6, .4, 1); }
 @keyframes pop { from { scale: 0; } }
-@media (prefers-reduced-motion: reduce) { .versus svg { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .vs { animation: none; } }
+
+#calOpen { position: absolute; z-index: 2; top: 16px; right: 16px; width: 56px; height: 56px; padding: 0; line-height: 1.15; box-shadow: 3px 3px 0 var(--ink); }
+dialog { width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 18px; color: var(--ink); background: var(--paper); border: var(--line); box-shadow: 7px 7px 0 var(--ink); }
+dialog::backdrop { background: rgb(17 17 17 / .65); }
+.calhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.calhead h2 { font-size: 1.8rem; line-height: 1.2; }
+.calhead button { width: 44px; height: 44px; padding: 0; }
+.tally { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.tally span { background: var(--c); border: 3px solid var(--ink); text-align: center; padding: 6px 4px; font-size: 1.2rem; }
+.month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
+.cell { min-height: 52px; padding: 4px 0; border: 2px solid #bbb; background: var(--paper); line-height: 1.15; }
+.cell b { display: block; font-weight: 400; font-size: 1.15rem; } .cell small { font-size: .85rem; }
+div.cell { color: #767676; border-color: transparent; }
+.cell.a, .cell.b, .cell.a:hover, .cell.b:hover { background: var(--c); border-color: var(--ink); }
+.cell.draw { background: var(--yellow); border-color: var(--ink); }
+.cell[aria-current=date] { outline: 4px solid var(--ink); outline-offset: -1px; }
+.hint { margin: 12px 0 0; color: var(--muted); }
+
+.verdict { display: grid; grid-template-columns: 190px 1fr; gap: 30px; align-items: end; margin-top: 28px; padding: 22px 22px 0 14px; }
+.doctor { display: block; width: 100%; }
+.speech { position: relative; align-self: center; margin-bottom: 22px; padding: 18px 20px; border: var(--line); border-radius: 26px; }
+.speech::before { content: ""; position: absolute; right: 100%; bottom: 26px; width: 30px; height: 32px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 32'%3E%3Cpath d='M30 3 L4 28 L30 24' fill='%23fff' stroke='%23111' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.speech strong { font: 2.1rem/1.15 var(--title); } .speech strong.a { color: #0b6fb0; } .speech strong.b { color: #d3140c; }
+.speech p { margin: 6px 0; font-size: 1.25rem; line-height: 1.4; } .speech small { color: var(--muted); font-size: .95rem; }
 
 .a { --c: var(--a); } .b { --c: var(--b); }
 .cols { display: grid; grid-template-columns: 1fr 1fr; min-height: 300px; }
@@ -86,7 +104,7 @@ button:active { transform: translate(2px, 2px); }
 .empty { position: relative; margin: 12px 0; padding: 16px 12px; border: 3px solid var(--ink); border-radius: 50%; text-align: center; }
 .empty::after { content: ""; position: absolute; left: 24%; top: calc(100% - 7px); width: 18px; height: 18px; background: var(--paper); border: solid var(--ink); border-width: 0 3px 3px 0; transform: skewY(40deg); }
 .same { margin: 0; padding: 12px 20px; border-top: var(--line); background: var(--yellow); font-size: 1.1rem; }
-.same b { font: 1.5rem/1.2 var(--title); margin-right: 8px; }
+.same b { font: 1.6rem/1.2 var(--title); margin-right: 8px; color: #d3140c; }
 
 .nutri { padding: 18px 20px 22px; border-top: var(--line); }
 .nutri h3, .allergy h2 { font-size: 1.5rem; line-height: 1.2; }
@@ -107,9 +125,9 @@ button:active { transform: translate(2px, 2px); }
 footer { margin-top: 28px; padding: 12px 16px; background: var(--paper); border: 3px solid var(--ink); font-size: .92rem; }
 @media (max-width: 480px) {
   h1, .versus h2 { -webkit-text-stroke-width: 7px; }
-  .versus { height: 146px; }
-  .versus h2:first-child { padding-left: 10px; margin-top: 16px; }
-  .versus h2:last-of-type { padding-right: 10px; margin-bottom: 14px; }
+  .verdict { grid-template-columns: 104px 1fr; gap: 20px; padding: 16px 12px 0 8px; }
+  .speech { padding: 12px 14px; margin-bottom: 16px; border-radius: 20px; } .speech strong { font-size: 1.6rem; } .speech p { font-size: 1.1rem; }
+  dialog { padding: 12px; } .month { gap: 3px; }
   .col { padding: 24px 12px 14px; } .col li { font-size: 1.08rem; }
   .hit { margin-left: -4px; padding: 3px 6px; }
   .nutri, .same, .allergy { padding-left: 12px; padding-right: 12px; }
@@ -120,6 +138,7 @@ footer { margin-top: 28px; padding: 12px 16px; background: var(--paper); border:
 </head>
 <body>
 <main>
+  <button id="calOpen" aria-haspopup="dialog">승패<br>달력</button>
   <h1>급식 대결!</h1>
   <div class="weekbar">
     <button id="prev" aria-label="이전 주">◀</button>
@@ -131,13 +150,75 @@ footer { margin-top: 28px; padding: 12px 16px; background: var(--paper); border:
   <div class="meals" id="meals" hidden></div>
   <section class="panel">
     <div class="versus">
+      <svg class="scene" viewBox="0 0 780 540" role="img" aria-label="이마에 SJ가 적힌 남성 히어로와 UG가 적힌 여성 히어로가 서로 노려보는 그림">
+        <g stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+          <!-- SJ 히어로 (오른쪽을 봄) -->
+          <g transform="translate(14 8) scale(1.1)">
+            <path fill="#ffd60a" d="M-60 520 L-60 372 Q20 318 118 322 L160 400 L120 520Z"/>
+            <path fill="none" stroke-width="4" d="M-30 400 Q-10 450 -20 510M20 372 Q44 430 34 510"/>
+            <path fill="#e08d57" d="M146 250 L136 360 Q200 410 268 356 L262 300Z"/>
+            <path fill="#111" stroke="none" d="M146 290 Q196 350 262 338 L264 352 Q190 372 141 322Z"/>
+            <path fill="#1b3fa8" d="M4 520 Q-2 410 66 366 L138 336 Q196 396 268 336 L330 358 Q398 392 404 520Z"/>
+            <path fill="#12297a" stroke="none" d="M10 516 Q4 414 70 372 L96 360 Q52 430 74 516Z"/>
+            <path fill="#ffd60a" d="M132 338 Q196 402 274 338 L290 350 Q198 432 112 352Z"/>
+            <path fill="none" d="M84 440 Q92 486 80 520M336 436 Q330 480 340 520"/>
+            <path fill="#e08d57" d="M140 178 Q112 168 112 200 Q114 236 144 232Z"/>
+            <path fill="#f7bd8d" d="M134 110 L134 226 Q136 262 154 286 L206 328 Q232 340 266 326 L290 284 Q300 262 300 236 L308 176 L300 100Z"/>
+            <path fill="#e08d57" stroke="none" d="M137 190 L137 226 Q139 260 157 284 L207 325 Q228 334 248 330 Q196 306 176 262 Q166 226 172 190Z"/>
+            <path fill="#1b3fa8" d="M133 166 L262 184 L309 160 L304 214 Q290 226 274 216 L262 202 Q246 232 206 228 Q160 224 134 200Z"/>
+            <path fill="#fff" stroke-width="4" d="M176 186 L246 204 Q230 220 206 216 Q184 212 176 186ZM270 203 L301 183 L298 207 Q284 216 270 203Z"/>
+            <path fill="none" stroke-width="10" d="M166 174 L250 198M268 196 L306 170"/>
+            <path fill="#f7bd8d" d="M264 206 L294 246 Q290 260 262 256"/>
+            <path fill="#fff" stroke-width="5" d="M212 280 Q246 268 282 270 L278 294 Q246 304 218 302Z"/>
+            <path fill="none" stroke-width="3" d="M214 291 Q246 284 280 282M230 276v25M246 272v29M262 270v29"/>
+            <path fill="none" stroke-width="4" d="M202 270 Q196 286 208 304M240 318 L262 314"/>
+            <path fill="#1c1c28" d="M128 136 L96 150 L108 112 L70 104 L106 78 L78 40 L128 52 L128 4 L170 34 L198 -6 L222 28 L272 -2 L270 36 L326 34 L304 70 L330 98 L304 122 Q210 92 128 136Z"/>
+            <path fill="#4d8dff" stroke="none" d="M130 92 L112 88 L136 72 L120 58 L154 66 L158 30 L182 58 L200 24 L212 56 L184 70 L160 84Z"/>
+            <path fill="#ffd60a" d="M124 124 Q216 78 308 106 L310 158 Q216 130 126 176Z"/>
+            <text transform="translate(226 153) rotate(-7)" font-size="54" fill="#1b3fa8" stroke="none">SJ</text>
+          </g>
+          <!-- UG 히어로 (왼쪽을 봄: 좌우를 뒤집어 그림) -->
+          <g transform="translate(766 8) scale(-1.1 1.1)">
+            <path fill="#40206e" d="M290 60 Q230 -14 140 18 Q60 44 62 140 Q60 210 14 250 L40 254 Q10 310 -34 330 L4 338 Q-20 400 -60 420 L-60 520 L150 520 L190 300Z"/>
+            <path fill="#8d5fd3" stroke="none" d="M120 60 Q84 100 90 170 Q84 250 40 310 Q100 280 116 200 Q104 120 140 60ZM74 330 Q50 390 10 430 Q80 410 104 340Z"/>
+            <path fill="#ffd60a" d="M40 520 Q36 420 92 384 L160 360 L200 520Z"/>
+            <path fill="#e5925f" d="M168 250 L162 366 Q204 410 250 362 L246 300Z"/>
+            <path fill="#111" stroke="none" d="M167 290 Q206 340 246 326 L247 340 Q196 356 165 316Z"/>
+            <path fill="#c4121f" d="M56 520 Q44 424 104 384 L164 350 Q206 400 250 350 L306 376 Q360 408 356 520Z"/>
+            <path fill="#8a0a16" stroke="none" d="M61 516 Q50 426 108 388 L126 378 Q92 440 108 516Z"/>
+            <path fill="#fff" d="M158 352 Q206 410 256 352 L272 362 Q206 438 138 364Z"/>
+            <path fill="#e5925f" d="M150 184 Q126 176 128 204 Q130 232 154 230Z"/>
+            <path fill="#ffd60a" d="M138 232 l12 18 -14 18 -12 -18z"/>
+            <path fill="#fbcaa2" d="M142 110 L144 222 Q148 254 170 280 L218 320 Q234 328 250 318 L280 280 Q296 256 298 226 L304 176 L298 100Z"/>
+            <path fill="#eda374" stroke="none" d="M147 190 L147 222 Q151 252 172 278 L218 317 Q190 280 178 244 Q172 216 176 190Z"/>
+            <path fill="#c4121f" d="M140 162 L262 184 L312 152 L302 210 Q288 222 274 214 L262 202 Q246 230 208 226 Q164 222 141 196Z"/>
+            <path fill="#fff" stroke-width="4" d="M178 184 L246 203 Q232 221 208 217 Q186 212 178 184ZM270 202 L300 180 L296 206 Q284 215 270 202Z"/>
+            <path fill="none" stroke-width="9" d="M162 168 L250 197M268 195 L310 162"/>
+            <path fill="none" stroke-width="5" d="M178 184 L160 184M184 198 L166 202"/>
+            <path fill="none" d="M268 212 L286 240 Q282 250 266 248"/>
+            <path fill="#e01828" stroke-width="4" d="M228 278 Q246 262 256 268 Q264 262 278 268 Q272 290 252 290 Q238 290 228 278Z"/>
+            <path fill="none" stroke-width="4" d="M220 274 Q250 280 282 264M246 304h12"/>
+            <path fill="#40206e" d="M134 146 Q96 130 110 74 Q132 8 210 6 Q290 2 312 66 Q322 92 306 112 Q296 80 270 66 Q262 98 226 98 Q236 84 232 70 Q190 112 134 146Z"/>
+            <path fill="#8d5fd3" stroke="none" d="M134 110 Q136 50 204 24 Q170 56 164 104ZM224 22 Q268 20 290 50 Q256 36 224 22Z"/>
+            <path fill="#ffd60a" d="M130 128 Q190 100 232 98 L252 76 L268 98 L306 106 L308 156 Q216 132 132 174Z"/>
+          </g>
+          <text transform="translate(513 176) rotate(6)" font-size="57" fill="#c4121f" stroke="none">UG</text>
+          <!-- 눈싸움 번개 -->
+          <path fill="#fff" d="M398 -10 L366 92 L386 96 L356 190 L380 196 L362 330 L420 176 L396 170 L428 72 L404 66 L424 -10Z"/>
+          <path fill="#ffd60a" stroke-width="3" d="M402 4 L378 84 L397 88 L369 182 L391 187 L379 262 L408 182 L385 176 L415 80 L393 74 L412 4Z"/>
+          <g transform="translate(390 432) rotate(-8)">
+            <g class="vs">
+              <g transform="scale(1.15) translate(-100 -75)">
+                <polygon id="burstOuter" fill="#fff"/>
+                <polygon id="burstInner" fill="#ffd60a"/>
+                <text x="100" y="103" font-size="78" fill="#f0403a" stroke-width="9">VS</text>
+              </g>
+            </g>
+          </g>
+        </g>
+      </svg>
       <h2 id="nameA"></h2>
       <h2 id="nameB"></h2>
-      <svg viewBox="0 0 200 150" aria-hidden="true">
-        <polygon id="burstOuter" fill="#fff"/>
-        <polygon id="burstInner" fill="#ffd60a"/>
-        <text x="100" y="103">VS</text>
-      </svg>
     </div>
     <div id="tray" aria-live="polite"></div>
   </section>
@@ -146,14 +227,39 @@ footer { margin-top: 28px; padding: 12px 16px; background: var(--paper); border:
     <p>고른 재료가 들어간 메뉴를 노란색으로 표시해요. 이 브라우저에 저장돼요.</p>
     <div class="chips" id="chips"></div>
   </section>
-  <footer>자료: 나이스(NEIS) 교육정보 개방 포털. 학교 사정에 따라 실제 식단은 달라질 수 있으니, 알레르기가 있다면 학교 안내도 꼭 확인하세요.</footer>
+  <footer>자료: 나이스(NEIS) 교육정보 개방 포털. 학교 사정에 따라 실제 식단은 달라질 수 있으니, 알레르기가 있다면 학교 안내도 꼭 확인하세요. 승패는 메뉴 이름으로 인기를 어림잡은 재미용 판정이에요.</footer>
+  <section class="verdict panel" aria-label="급식 박사의 판정">
+    <svg class="doctor" viewBox="0 0 220 240" role="img" aria-label="급식 박사">
+      <g stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+        <path fill="#fff" d="M8 244 Q6 190 62 178 L110 190 L158 178 Q214 190 212 244Z"/>
+        <path fill="#1fa2e8" d="M84 180 L110 214 L136 180 L132 244 L88 244Z"/>
+        <path fill="#f0403a" d="M102 196 L118 196 L114 210 L122 244 L98 244 L106 210Z"/>
+        <path fill="#fff" d="M80 174 L64 206 L88 244M140 174 L156 206 L132 244"/>
+        <path fill="#e9edf2" d="M54 120 L18 136 L30 108 L4 92 L32 80 L18 46 L52 54 L58 22 L84 44 L54 120ZM166 120 L202 136 L190 108 L216 92 L188 80 L202 46 L168 54 L162 22 L136 44Z"/>
+        <path fill="#fbcaa2" d="M52 90 Q50 22 110 20 Q170 22 168 90 L164 130 Q154 184 110 186 Q66 184 56 130Z"/>
+        <path fill="none" stroke-width="4" d="M92 42 Q110 36 128 42M88 54 Q110 47 132 54"/>
+        <path fill="#e9edf2" d="M62 76 Q78 58 98 72 L96 80 Q80 72 66 84ZM158 76 Q142 58 122 72 L124 80 Q140 72 154 84Z"/>
+        <circle fill="#fff" cx="84" cy="102" r="20"/><circle fill="#fff" cx="136" cy="102" r="20"/>
+        <path fill="none" d="M104 100 Q110 94 116 100M64 98 L52 92M156 98 L168 92"/>
+        <circle fill="#111" stroke="none" cx="89" cy="103" r="6"/><circle fill="#111" stroke="none" cx="141" cy="103" r="6"/>
+        <path fill="#f59a6c" d="M100 116 Q110 104 120 116 Q126 134 110 134 Q94 134 100 116Z"/>
+        <path fill="#8a0a16" d="M92 148 Q110 176 128 148Z"/>
+        <path fill="#e9edf2" d="M110 136 Q92 130 80 142 Q70 152 56 144 Q68 166 92 158 Q104 154 110 146 Q116 154 128 158 Q152 166 164 144 Q150 152 140 142 Q128 130 110 136Z"/>
+      </g>
+    </svg>
+    <div class="speech" id="speech"></div>
+  </section>
 </main>
+<dialog id="calendar" aria-labelledby="calTitle">
+  <div class="calhead"><h2 id="calTitle"></h2><button id="calClose" aria-label="닫기">✕</button></div>
+  <div id="calBody"></div>
+</dialog>
 <script>
 // 학교를 바꾸려면 code(나이스 학교 코드)와 name만 고치면 됩니다.
 const OFFICE = 'H10'; // 울산광역시교육청
 const SCHOOLS = [
-  { name: '신정고', code: '7480072', cls: 'a' },
-  { name: '울산여고', code: '7480026', cls: 'b' },
+  { name: '신정고', code: '7480072', cls: 'a', tag: 'SJ' },
+  { name: '울산여고', code: '7480026', cls: 'b', tag: 'UG' },
 ];
 const API_KEY = ''; // 선택 사항. 비워 두면 한 번에 5건까지만 조회됩니다.
 const ALLERGENS = ['', '난류', '우유', '메밀', '땅콩', '대두', '밀', '고등어', '게', '새우', '돼지고기',
@@ -227,17 +333,23 @@ function parseMeal(r) {
   };
 }
 
-async function load() {
-  const mon = monday(selected), key = ymd(mon);
-  view = { state: 'loading' };
+// 한 주치 [신정고, 울산여고] 급식. 같은 주는 한 번만 받는다.
+function getWeek(mon) {
+  const key = ymd(mon);
   if (!cache.has(key)) {
     const p = Promise.all(SCHOOLS.map(s => fetchWeek(s.code, mon)));
     cache.set(key, p);
     p.catch(() => cache.delete(key));
   }
+  return cache.get(key);
+}
+
+async function load() {
+  const mon = monday(selected), key = ymd(mon);
+  view = { state: 'loading' };
   render();
   let next;
-  try { next = { state: 'ready', weeks: await cache.get(key) }; }
+  try { next = { state: 'ready', weeks: await getWeek(mon) }; }
   catch (e) { console.error(e); next = { state: 'error' }; }
   if (key !== ymd(monday(selected))) return; // 그 사이 다른 주로 이동함
   view = next;
@@ -266,6 +378,151 @@ function renderDays() {
   const focused = [...$('days').children].indexOf(document.activeElement);
   $('days').replaceChildren(...buttons);
   if (focused >= 0) buttons[focused].focus();
+}
+
+// ── 승부 판정 ──────────────────────────────────────────────
+// 메뉴 이름을 위에서부터 차례로 대조해 처음 맞는 줄의 점수(0~10)를 준다.
+// 학생 설문이 아니라 "인기 있을 법한 메뉴"를 정한 재미용 기준이니 자유롭게 고치면 된다.
+const TASTE = [
+  [/치킨무|^소스$|케첩$/, 0, 'etc'],
+  [/샐러드.*(치킨|파스타)|(치킨|파스타|새우).*샐러드/, 4.5, 'etc'],
+  [/샐러드|사라다(?!빵)/, 2.5, 'etc'],
+  [/쫄면.*무침|비름|참나물|취나물/, 2, 'etc'],
+  [/마라/, 10, 'mara'],
+  [/치즈볼/, 7.4, 'snack'],
+  [/불닭볶음면|볼로냐/, 8.6, 'noodle'],
+  [/탕수육|꿔바로우/, 10, 'fried'],
+  [/두부까스|(대구|생선|문어).*(까스|커틀)/, 5.5, 'fried'],
+  [/돈까스|돈가스|돈카츠|까스|카츠|커틀[릿렛]/, 9.2, 'fried'],
+  [/피자(?!설기)/, 9.5, 'western'],
+  [/치킨(?!.*(스테이크|또띠야|덮밥|버거|파스타))|파닭|유린기|후라이드|뿌링|닭강정|닭.*구이/, 9.8, 'chicken'],
+  [/떡볶이|소떡|떡꼬치/, 9, 'snack'],
+  [/버거|핫도그|타코|또띠야|베이크/, 8.8, 'western'],
+  [/족발|수육|마늘보쌈|삼겹살|통돼지|소금구이|한입구이|등갈비|돈마호크|차슈|대패.*(불고기|볶음)/, 9, 'meat'],
+  [/닭갈비|불닭(?!순)|제육|갈비찜|불고기|불백|스테이크|함박|떡갈비|미트볼|오향장육|찜닭/, 8.4, 'meat'],
+  [/파스타|스파게티|까르보나라|라자냐|뇨끼|리조또|짜장면|자장면|투움바/, 8.6, 'noodle'],
+  [/새우(강정|탕수|튀김)|크림.*새우|새우.*크림|깐쇼|감바스|멘보샤|랍스터|치즈새우/, 8, 'shrimp'],
+  [/볶음밥|덮밥|필라프|오므라이스|카레|주먹밥|김밥|마요|지코바/, 7.4, 'rice'],
+  [/국수|우동|쌀국수|탄탄면|쫄면|짬뽕(?!국|순두부)/, 6.6, 'noodle'],
+  [/비빔밥|알밥|솥밥/, 5.8, 'rice'],
+  [/케[익이]|마카롱|츄러스|도넛|크로넛|크로플|타르트|쿠키|생초코|초코파이|아이스크림|찰떡아이스|엑설런트|다쿠아즈|카스테라|크림빵|붕어빵|찹쌀떡|빼빼로|호두과자|피자설기/, 7.2, 'dessert'],
+  [/버블티|펄라떼|에이드|슬러쉬|스무디|라떼/, 6.4, 'dessert'],
+  [/만두(?!.*국)|김말이|감자튀김|프라이|튀김|치즈볼|치즈스틱|치즈바|회오리감자|토스트|너겟|갈릭/, 7, 'snack'],
+  [/부대찌개/, 7.2, 'soup'],
+  [/소시지|비엔나|스팸|햄|순대(?!국|등뼈)|막창|곱창/, 6.8, 'meat'],
+  [/오리(?!엔탈)|닭(?!.*(탕|국|개장))/, 7.2, 'meat'],
+  [/갈비탕|감자탕|육개장|곰탕|국밥|순대국|만두국|만둣국|짬뽕/, 5.6, 'soup'],
+  [/콘치즈|치즈/, 6, 'snack'],
+  [/아이스티|주스|음료|요거트|요구르트|요거|푸딩|젤리|화채|초코우유|카프리썬|헬로|나랑드|빵|파이|떡|인절미|약과|강정|콘/, 5, 'dessert'],
+  [/잡채|계란말이|계란찜|후라이|구운계란|달걀/, 5, 'etc'],
+  [/낙지|주꾸미|새우|오징어볶음|아귀/, 4.8, 'etc'],
+  [/찌개|마파두부|칼국수|수제비/, 4.4, 'soup'],
+  [/딸기|포도|파인애플|바나나|키위|귤|황금향|수박|망고/, 4.2, 'dessert'],
+  [/스프|고등어|삼치|가자미|볼락|연어|조기/, 3.8, 'etc'],
+  [/국$|국\W|탕$/, 3, 'soup'],
+  [/김치|깍두기|[섞석]박지|나물|겉절이|장아찌|피클|단무지|생채|무침|쌈|초절임|밥$/, 1, 'etc'],
+];
+const COMMENTS = {
+  chicken: [d => `${d('이', '가')} 나왔는데 무슨 말이 더 필요하겠나!`, d => `${d('', '')} 앞에서는 수업도 귀에 안 들어오지!`, d => `닭은 배신하지 않아. ${d('은', '는')} 더더욱!`],
+  fried: [d => `${d('을', '를')} 바삭하게 베어 무는 순간, 승부는 끝났네!`, d => `튀기면 다 맛있는데 ${d('이라니', '라니')}, 반칙 아닌가!`],
+  mara: [d => `${d('이', '가')} 학교에서 나온다고? 내가 다시 입학하고 싶군!`],
+  western: [d => `${d('', '')} 나오는 날엔 종 치자마자 전력 질주라네!`, d => `${d('이라니', '라니')}, 여기가 학교인가 맛집인가!`],
+  meat: [d => `내 연구 결과, ${d('은', '는')} 밥 두 그릇짜리 메뉴라네!`, d => `고기는 진리! ${d('이', '가')} 판을 뒤집었어!`, d => `${d('', '')} 냄새가 복도까지 나는 것 같군!`],
+  noodle: [d => `${d('을', '를')} 후루룩 하는 소리가 곧 승리의 함성이지!`, d => `밥보다 면! ${d('이', '가')} 한 수 위였네!`],
+  shrimp: [d => `탱글탱글한 ${d('이', '가')} 승부를 갈랐네!`],
+  snack: [d => `분식은 못 참지! ${d('이', '가')} 결정타였어!`, d => `${d('은', '는')} 친구 것도 뺏어 먹는 메뉴라네!`],
+  rice: [d => `${d('은', '는')} 식판 긁는 소리가 들리는 메뉴지!`, d => `한 숟갈 푹! ${d('이', '가')} 해냈네!`],
+  dessert: [d => `밥 배 따로, ${d('', '')} 배 따로! 후식이 승부를 갈랐네!`],
+  soup: [d => `뜨끈한 ${d('', '')} 한 그릇이 마음을 훔쳤네!`],
+  etc: [d => `화려하진 않아도 ${d('이', '가')} 은근히 강했네!`],
+};
+
+function rate(dish) {
+  const name = dish.name.replace(/^[*★]/, '').replace(/\([^)]*\)/g, '').replace(/([가-힣])\d$/, '$1').trim();
+  const rule = TASTE.find(([re]) => re.test(name));
+  // '만두&김말이'처럼 묶인 이름은 점수를 얻은 쪽만 말해 준다.
+  const label = name.split(/[&*\/]|-소스/).map(s => s.trim()).find(s => rule?.[0].test(s)) || name;
+  return { name: label, score: rule ? rule[1] : 2, tag: rule ? rule[2] : 'etc' };
+}
+// 가장 인기 있을 메뉴를 크게, 나머지는 조금씩 덜 반영한다. (대략 20점 만점)
+function scoreMeal(meal) {
+  const dishes = meal.dishes.map(rate).sort((x, y) => y.score - x.score);
+  const total = [1, .6, .3, .1].reduce((sum, w, i) => sum + w * (dishes[i]?.score || 0), 0);
+  return { total: Math.round(total * 10) / 10, best: dishes[0] };
+}
+// winner: 0 | 1 = 이긴 학교, -1 = 무승부, null = 비교할 수 없음
+function judge(meals) {
+  if (!meals.every(Boolean)) return { winner: null };
+  const s = meals.map(scoreMeal), gap = s[0].total - s[1].total;
+  return { scores: s, gap: Math.abs(gap), winner: gap > 0 ? 0 : gap < 0 ? 1 : -1 };
+}
+const findMeal = (rows, date, type) => {
+  const r = rows.find(r => r.MLSV_YMD === ymd(date) && r.MMEAL_SC_NM === type);
+  return r && parseMeal(r);
+};
+// 받침에 맞는 조사를 붙인 메뉴 이름
+const withJosa = word => (batchim, open) => {
+  const last = word.replace(/[^가-힣]/g, '').slice(-1);
+  return `‘${word}’${last && (last.charCodeAt(0) - 0xAC00) % 28 ? batchim : open}`;
+};
+
+function renderVerdict(meals) {
+  const say = (title, line, cls = '', note = '') => $('speech').replaceChildren(
+    el('strong', { className: cls }, title), el('p', {}, line), ...(note ? [el('small', {}, note)] : []));
+  if (view.state === 'loading') return say('흐음…', '지금 급식을 분석하는 중이라네.');
+  if (view.state === 'error') return say('이런!', '급식 자료를 못 받아서 판정할 수가 없군.');
+  const v = judge(meals);
+  if (v.winner === null) {
+    const has = meals.findIndex(Boolean);
+    return has < 0 ? say('대결 없음!', '두 학교 모두 등록된 급식이 없는 날이라네.')
+      : say('대결 무효!', `${SCHOOLS[1 - has].name} 급식이 등록되지 않아서 승부를 가릴 수 없군.`);
+  }
+  const note = `급식 점수 ${SCHOOLS.map((s, i) => `${s.name} ${v.scores[i].total.toFixed(1)}`).join(' : ')}`;
+  if (v.winner < 0) return say('무승부!', '이럴 수가, 점수가 똑같다니! 둘 다 맛있게 먹게나.', '', note);
+  const { best } = v.scores[v.winner], list = COMMENTS[best.tag];
+  const line = list[selected.getDate() % list.length](withJosa(best.name));
+  const tail = v.gap < 1.5 ? ' 정말 한 끗 차이였어.' : v.gap > 5 ? ' 압도적인 승리야!' : '';
+  say(`${SCHOOLS[v.winner].name} 승리!`, line + tail, SCHOOLS[v.winner].cls, note);
+}
+
+// ── 승패 달력 ──────────────────────────────────────────────
+async function openCalendar() {
+  const first = new Date(selected.getFullYear(), selected.getMonth(), 1);
+  const box = $('calBody'), dialog = $('calendar');
+  $('calTitle').textContent = `${first.getMonth() + 1}월 승패 달력`;
+  box.replaceChildren(el('p', { className: 'status' }, el('b', {}, '두구두구…'), '한 달 승부를 모으는 중이에요.'));
+  if (!dialog.open) dialog.showModal();
+  const last = new Date(first.getFullYear(), first.getMonth() + 1, 0);
+  const mondays = [];
+  for (let d = monday(first); d <= last; d = addDays(d, 7)) mondays.push(d);
+  let weeks;
+  try { weeks = await Promise.all(mondays.map(getWeek)); }
+  catch (e) {
+    console.error(e);
+    box.replaceChildren(el('div', { className: 'status' }, el('b', {}, '앗!'), el('p', {}, '달력을 불러오지 못했어요.'),
+      el('button', { onclick: openCalendar }, '다시 불러오기')));
+    return;
+  }
+  const rows = SCHOOLS.map((_, i) => weeks.flatMap(w => w[i]));
+  const wins = [0, 0];
+  const grid = el('div', { className: 'month' }, ...[...'일월화수목금토'].map(w => el('span', {}, w)));
+  for (let i = 0; i < first.getDay(); i++) grid.append(el('i', {}));
+  for (let d = first; d <= last; d = addDays(d, 1)) {
+    const day = d, weekend = d.getDay() % 6 === 0;
+    const { winner } = weekend ? { winner: null } : judge(rows.map(r => findMeal(r, day, '중식')));
+    if (winner >= 0 && winner !== null) wins[winner]++;
+    const result = winner === null ? '' : winner < 0 ? '무승부' : `${SCHOOLS[winner].name} 승리`;
+    const cell = el(weekend ? 'div' : 'button', { className: 'cell ' + (winner === null ? '' : winner < 0 ? 'draw' : SCHOOLS[winner].cls) },
+      el('b', {}, String(d.getDate())), el('small', {}, winner === null ? '' : winner < 0 ? '무' : SCHOOLS[winner].tag));
+    if (!weekend) {
+      cell.setAttribute('aria-label', `${d.getMonth() + 1}월 ${d.getDate()}일 ${result || '대결 없음'}`);
+      cell.onclick = () => { dialog.close(); go(day); };
+    }
+    if (ymd(d) === ymd(new Date())) cell.setAttribute('aria-current', 'date');
+    grid.append(cell);
+  }
+  box.replaceChildren(el('div', { className: 'tally' }, ...SCHOOLS.map((s, i) => el('span', { className: s.cls }, `${s.name} ${wins[i]}승`))),
+    grid, el('p', { className: 'hint' }, '중식 기준이에요. 날짜를 누르면 그날 급식으로 가요.'));
 }
 
 function column(school, meal) {
@@ -302,6 +559,7 @@ function render() {
   renderDays();
   const tray = $('tray');
   $('meals').hidden = true;
+  if (view.state !== 'ready') renderVerdict();
   if (view.state === 'loading') {
     tray.replaceChildren(el('p', { className: 'status' }, el('b', {}, '두구두구…'), '급식을 불러오는 중이에요.'));
     return;
@@ -323,15 +581,13 @@ function render() {
       return b;
     }));
   }
-  const meals = today.map(rows => {
-    const r = rows.find(r => r.MMEAL_SC_NM === type);
-    return r && parseMeal(r);
-  });
+  const meals = today.map(rows => findMeal(rows, selected, type));
+  renderVerdict(meals);
   const parts = [el('div', { className: 'cols' }, ...SCHOOLS.map((s, i) => column(s, meals[i])))];
   if (meals.every(Boolean)) {
     const other = new Set(meals[1].dishes.map(d => d.name));
     const same = [...new Set(meals[0].dishes.map(d => d.name))].filter(n => other.has(n));
-    if (same.length) parts.push(el('p', { className: 'same' }, el('b', {}, '찌찌뽕!'), '두 학교 모두 나오는 메뉴: ' + same.join(', ')));
+    if (same.length) parts.push(el('p', { className: 'same' }, el('b', {}, '따라하지마!'), '두 학교 모두 나오는 메뉴: ' + same.join(', ')));
     parts.push(nutrition(meals));
   }
   tray.replaceChildren(...parts);
@@ -376,6 +632,9 @@ ALLERGENS.forEach((name, code) => {
 });
 $('prev').onclick = () => go(addDays(selected, -7));
 $('next').onclick = () => go(addDays(selected, 7));
+$('calOpen').onclick = openCalendar;
+$('calClose').onclick = () => $('calendar').close();
+$('calendar').onclick = e => { if (e.target === $('calendar')) $('calendar').close(); }; // 바깥을 누르면 닫기
 $('today').onclick = () => go(defaultDay());
 load();
 </script>
