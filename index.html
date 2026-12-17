@@ -114,6 +114,12 @@ div.cell { color: #767676; border-color: transparent; }
 .side.a { align-items: flex-end; }
 .bar { height: 18px; border: 3px solid var(--ink); background: radial-gradient(circle, var(--ink) 1.3px, transparent 1.7px) 0 0 / 6px 6px, var(--c); }
 
+.locked:not([aria-pressed=true]) { background: repeating-linear-gradient(135deg, #fff 0 7px, #ddd 7px 11px); }
+.secret { display: grid; place-content: center; justify-items: center; min-height: 300px; padding: 40px 16px; text-align: center;
+  background: repeating-linear-gradient(135deg, #fff 0 22px, #eee 22px 44px); }
+.secret strong { font: clamp(3rem, 14vw, 5.6rem)/1.1 var(--title); color: #d3140c; border: 8px solid; padding: 10px 24px 14px; background: var(--paper); transform: rotate(-7deg); white-space: nowrap; }
+.secret p { margin: 34px 0 0; padding: 4px 12px; font-size: 1.2rem; background: var(--paper); }
+
 .status { margin: 0; padding: 56px 20px; text-align: center; }
 .status b { display: block; font: 2.4rem/1.2 var(--title); margin-bottom: 6px; }
 .status button { min-height: 44px; padding: 0 18px; }
@@ -227,10 +233,13 @@ function el(tag, props = {}, ...kids) {
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const ymd = d => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
 const monday = d => addDays(d, -((d.getDay() + 6) % 7));
-// 주말에는 다음 월요일을 보여 준다.
+const todayDate = () => addDays(new Date(), 0);
+// 내일부터의 급식은 1급 기밀
+const isSecret = d => d > todayDate();
+// 주말에는 지난 금요일을 보여 준다. (다음 월요일은 아직 기밀)
 function defaultDay() {
-  const d = addDays(new Date(), 0), w = d.getDay();
-  return w === 6 ? addDays(d, 2) : w === 0 ? addDays(d, 1) : d;
+  const d = todayDate(), w = d.getDay();
+  return w === 6 ? addDays(d, -1) : w === 0 ? addDays(d, -2) : d;
 }
 
 let selected = defaultDay();
@@ -256,13 +265,13 @@ async function request(code, from, to) {
 }
 
 async function fetchWeek(code, mon) {
-  const all = await request(code, ymd(mon), ymd(addDays(mon, 4)));
+  // 오늘 이후의 급식은 아예 받아 오지 않는다.
+  const open = [0, 1, 2, 3, 4].map(i => addDays(mon, i)).filter(d => !isSecret(d)).map(ymd);
+  if (!open.length) return [];
+  const all = await request(code, open[0], open.at(-1));
   if (all.rows.length >= all.total) return all.rows;
   // 조·석식까지 있어 5건 제한에 걸리면 하루씩 나눠 받는다.
-  const days = await Promise.all([0, 1, 2, 3, 4].map(i => {
-    const d = ymd(addDays(mon, i));
-    return request(code, d, d);
-  }));
+  const days = await Promise.all(open.map(d => request(code, d, d)));
   return days.flatMap(d => d.rows);
 }
 
@@ -286,7 +295,7 @@ function parseMeal(r) {
 
 // 한 주치 [신정고, 울산여고] 급식. 같은 주는 한 번만 받는다.
 function getWeek(mon) {
-  const key = ymd(mon);
+  const key = ymd(mon) + '@' + ymd(todayDate()); // 날짜가 바뀌면 새로 공개된 급식을 다시 받는다.
   if (!cache.has(key)) {
     const p = Promise.all(SCHOOLS.map(s => fetchWeek(s.code, mon)));
     cache.set(key, p);
@@ -296,11 +305,11 @@ function getWeek(mon) {
 }
 
 async function load() {
-  const mon = monday(selected), key = ymd(mon);
+  const mon = monday(selected), key = ymd(mon), day = ymd(todayDate());
   view = { state: 'loading' };
   render();
   let next;
-  try { next = { state: 'ready', weeks: await getWeek(mon) }; }
+  try { next = { state: 'ready', day, weeks: await getWeek(mon) }; }
   catch (e) { console.error(e); next = { state: 'error' }; }
   if (key !== ymd(monday(selected))) return; // 그 사이 다른 주로 이동함
   view = next;
@@ -310,7 +319,7 @@ async function load() {
 function go(date) {
   const sameWeek = ymd(monday(date)) === ymd(monday(selected));
   selected = date;
-  sameWeek && view.state === 'ready' ? render() : load();
+  sameWeek && view.state === 'ready' && view.day === ymd(todayDate()) ? render() : load();
 }
 
 function renderDays() {
@@ -323,6 +332,10 @@ function renderDays() {
     const d = addDays(mon, i);
     const b = el('button', { onclick: () => go(d) }, el('span', {}, w), el('b', {}, String(d.getDate())));
     b.setAttribute('aria-pressed', ymd(d) === ymd(selected));
+    if (isSecret(d)) {
+      b.className = 'locked';
+      b.setAttribute('aria-label', `${d.getMonth() + 1}월 ${d.getDate()}일 1급 기밀`);
+    }
     if (ymd(d) === ymd(new Date())) b.setAttribute('aria-current', 'date');
     return b;
   });
@@ -420,6 +433,7 @@ const withJosa = word => (batchim, open) => {
 function renderVerdict(meals) {
   const say = (title, line, cls = '', note = '') => $('speech').replaceChildren(
     el('strong', { className: cls }, title), el('p', {}, line), ...(note ? [el('small', {}, note)] : []));
+  if (isSecret(selected)) return say('어허!', '미래의 급식을 엿보려 하다니! 그날까지 꾹 참고 기다리게나.');
   if (view.state === 'loading') return say('흐음…', '지금 급식을 분석하는 중이라네.');
   if (view.state === 'error') return say('이런!', '급식 자료를 못 받아서 판정할 수가 없군.');
   const v = judge(meals);
@@ -459,21 +473,21 @@ async function openCalendar() {
   const grid = el('div', { className: 'month' }, ...[...'일월화수목금토'].map(w => el('span', {}, w)));
   for (let i = 0; i < first.getDay(); i++) grid.append(el('i', {}));
   for (let d = first; d <= last; d = addDays(d, 1)) {
-    const day = d, weekend = d.getDay() % 6 === 0;
-    const { winner } = weekend ? { winner: null } : judge(rows.map(r => findMeal(r, day, '중식')));
+    const day = d, weekend = d.getDay() % 6 === 0, secret = !weekend && isSecret(d);
+    const { winner } = weekend || secret ? { winner: null } : judge(rows.map(r => findMeal(r, day, '중식')));
     if (winner >= 0 && winner !== null) wins[winner]++;
     const result = winner === null ? '' : winner < 0 ? '무승부' : `${SCHOOLS[winner].name} 승리`;
-    const cell = el(weekend ? 'div' : 'button', { className: 'cell ' + (winner === null ? '' : winner < 0 ? 'draw' : SCHOOLS[winner].cls) },
-      el('b', {}, String(d.getDate())), el('small', {}, winner === null ? '' : winner < 0 ? '무' : SCHOOLS[winner].tag));
+    const cell = el(weekend ? 'div' : 'button', { className: 'cell ' + (secret ? 'locked' : winner === null ? '' : winner < 0 ? 'draw' : SCHOOLS[winner].cls) },
+      el('b', {}, String(d.getDate())), el('small', {}, secret ? '기밀' : winner === null ? '' : winner < 0 ? '무' : SCHOOLS[winner].tag));
     if (!weekend) {
-      cell.setAttribute('aria-label', `${d.getMonth() + 1}월 ${d.getDate()}일 ${result || '대결 없음'}`);
+      cell.setAttribute('aria-label', `${d.getMonth() + 1}월 ${d.getDate()}일 ${secret ? '1급 기밀' : result || '대결 없음'}`);
       cell.onclick = () => { dialog.close(); go(day); };
     }
     if (ymd(d) === ymd(new Date())) cell.setAttribute('aria-current', 'date');
     grid.append(cell);
   }
   box.replaceChildren(el('div', { className: 'tally' }, ...SCHOOLS.map((s, i) => el('span', { className: s.cls }, `${s.name} ${wins[i]}승`))),
-    grid, el('p', { className: 'hint' }, '중식 기준이에요. 날짜를 누르면 그날 급식으로 가요.'));
+    grid, el('p', { className: 'hint' }, '중식 기준이에요. 내일부터는 1급 기밀! 날짜를 누르면 그날 급식으로 가요.'));
 }
 
 function column(school, meal) {
@@ -510,6 +524,12 @@ function render() {
   renderDays();
   const tray = $('tray');
   $('meals').hidden = true;
+  if (isSecret(selected)) {
+    const when = `${selected.getMonth() + 1}월 ${selected.getDate()}일`;
+    tray.replaceChildren(el('div', { className: 'secret' }, el('strong', {}, '1급 기밀!'), el('p', {}, `이 급식은 ${when}에 공개돼요.`)));
+    renderVerdict();
+    return;
+  }
   if (view.state !== 'ready') renderVerdict();
   if (view.state === 'loading') {
     tray.replaceChildren(el('p', { className: 'status' }, el('b', {}, '두구두구…'), '급식을 불러오는 중이에요.'));
@@ -587,6 +607,10 @@ $('calOpen').onclick = openCalendar;
 $('calClose').onclick = () => $('calendar').close();
 $('calendar').onclick = e => { if (e.target === $('calendar')) $('calendar').close(); }; // 바깥을 누르면 닫기
 $('today').onclick = () => go(defaultDay());
+// 화면을 켜 둔 채 자정을 넘기면 새로 공개된 급식을 불러온다.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && view.state === 'ready' && view.day !== ymd(todayDate())) load();
+});
 load();
 </script>
 </body>
